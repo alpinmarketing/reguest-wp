@@ -2,6 +2,8 @@
 PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
 DIST_DIR="$PLUGIN_DIR/dist"
 mkdir -p "$DIST_DIR"
+# Autoloader (PSR-4, ohne Dev-Abhängigkeiten) vor dem Packen aktualisieren.
+composer dump-autoload --no-dev --optimize --working-dir="$PLUGIN_DIR" || exit 1
 # Altes Archiv entfernen: zip -r aktualisiert sonst nur und behält gelöschte Dateien.
 rm -f "$DIST_DIR/reguest-wp.zip"
 cd "$PLUGIN_DIR/.." && \

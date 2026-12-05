@@ -6,7 +6,7 @@
 -->
 <ruleset name="reguest-wp">
 	<file>reguest-wp.php</file>
-	<file>includes</file>
+	<file>src</file>
 
 	<arg name="basepath" value="."/>
 	<arg name="extensions" value="php"/>
@@ -14,7 +14,7 @@
 	<arg value="sp"/>
 	<arg name="parallel" value="8"/>
 
-	<config name="minimum_wp_version" value="6.9"/>
+	<config name="minimum_wp_version" value="7.1"/>
 
 	<rule ref="AMWordPress"/>
 </ruleset>
