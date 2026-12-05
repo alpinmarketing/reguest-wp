@@ -10,12 +10,13 @@ WordPress plugin that forwards form submissions to the [Re:Guest](https://www.re
 - Resolves German country names to ISO 3166-1 alpha-2 codes automatically
 - Debug mode: logs request payloads and API responses inside the admin panel
 - Test mode: simulates the full data pipeline without actually sending to the API
-- Settings migration from previous plugin versions
+- Settings migration from previous plugin versions (versioned, transactional)
+- Automatic retry via WP-Cron when the Re:Guest API is temporarily unavailable
 
 ## Requirements
 
-- WordPress 6.9+
-- PHP 8.3+
+- WordPress 7.1+
+- PHP 8.5+
 - A form plugin that supports outgoing webhooks (e.g. [Hotelfolio](https://www.alpinmarketing.at/hotelfolio/), Gravity Forms, Fluent Forms, WPForms Pro, Ninja Forms)
 - A valid Re:Guest API account (URL, username, password)
 
@@ -39,6 +40,17 @@ Go to **Settings → Reguest** and fill in:
 | API Link | Base URL provided by Re:Guest (e.g. `https://api.reguest.io`) |
 | Benutzername | Your Re:Guest username |
 | Passwort | Your Re:Guest password |
+
+The API Link must be an `https://` URL; `http://` is upgraded automatically because the credentials are sent as request headers.
+
+#### Secrets in wp-config.php (recommended)
+
+Constants (or environment variables of the same name) take precedence over the values stored in the database:
+
+```php
+define( 'REGUEST_WP_PASSWORD', '…' );
+define( 'REGUEST_WP_WEBHOOK_TOKEN', '…' ); // optional
+```
 
 ### 2. Field Mapping
 
@@ -107,7 +119,34 @@ Every request must include the token as a header:
 X-HF-Token: your-webhook-token
 ```
 
-Requests with a missing or incorrect token are rejected with HTTP 401.
+Requests with a missing or incorrect token are rejected with HTTP 401 (checked in the REST `permission_callback`, constant-time comparison). Rejections are logged at most every 5 minutes.
+
+#### Responses
+
+| Status | Meaning |
+|---|---|
+| `200` | Delivered to Re:Guest (or simulated in test mode) |
+| `202` | Re:Guest temporarily unavailable — request queued for retry (`"queued": true`) |
+| `400` | Empty or invalid JSON body / invalid `_wp_locale` |
+| `401` | Missing or wrong token |
+| `422` | Submission incomplete or inconsistent (e.g. missing required field, departure before arrival) |
+| `429` | Rate limit exceeded (default 30 accepted calls per minute, filter `reguest_wp_rate_limit_per_minute`, `0` disables) |
+| `500` | Rejected by Re:Guest |
+| `503` | Plugin inactive or not configured |
+
+#### Retries
+
+The request is sent synchronously so the form plugin gets an immediate result. If the Re:Guest API is unreachable or answers with HTTP 408, 429 or 5xx, the request is queued and re-sent via WP-Cron after 5, 15 and 60 minutes. Queued data is stored as a non-autoloaded transient that expires after one day at the latest. Requests that still fail are discarded, written to the PHP error log and reported on the settings page.
+
+For reliable timing, run WP-Cron from the server instead of on page views:
+
+```php
+define( 'DISABLE_WP_CRON', true ); // wp-config.php
+```
+
+```
+*/5 * * * * wp cron event run --due-now --path=/path/to/wordpress
+```
 
 #### Hotelfolio (HF Forms)
 
@@ -124,7 +163,7 @@ The language (`_wp_locale`) is automatically included in the payload from the ac
 
 | Mode | Effect |
 |---|---|
-| **Debug** | Logs request payloads and API responses to a transient visible at the bottom of the settings page (last 100 entries). Disable on live sites. |
+| **Debug** | Logs request payloads and API responses to a transient visible at the bottom of the settings page (last 100 entries, contains personal data). Disable on live sites. |
 | **Testmodus** | Builds and validates the full payload but skips the actual HTTP call. Useful for verifying field mapping. Requires Debug to be on to see the simulated output. |
 
 ## Date format
@@ -137,7 +176,14 @@ Dates are accepted in any format PHP's `DateTime` can parse and are normalised t
 ./build-zip.sh
 ```
 
-Creates `dist/reguest-wp.zip`, ready for upload to WordPress.
+Regenerates the Composer autoloader (`vendor/`, PSR-4 namespace `AM\ReguestWp\` in `src/`) and creates `dist/reguest-wp.zip`, ready for upload to WordPress. The plugin has no runtime dependencies; `vendor/` only contains the Composer autoloader and is committed.
+
+## QA
+
+```bash
+composer install --working-dir=tools/qa
+tools/qa/check.sh
+```
 
 ## Disclaimer
 

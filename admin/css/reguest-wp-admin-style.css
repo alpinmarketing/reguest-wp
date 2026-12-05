@@ -23,3 +23,26 @@
 .reguest-wp-settings-form #reguest_wp_form_mapping .mapping-row input[type="text"] {
     flex-grow: 1;
 }
+.reguest-wp-settings-form .reguest-wp-mapping-add {
+    margin-top: 20px;
+}
+
+.reguest-wp-settings-form .reguest-wp-token {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.reguest-wp-settings-form .reguest-wp-regenerate {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+.reguest-wp-settings-form .reguest-wp-log {
+    width: 100%;
+    height: 300px;
+    background: #f0f0f0;
+    font-family: monospace;
+    white-space: pre;
+    color: #333;
+}

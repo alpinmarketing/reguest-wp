@@ -1,0 +1,19 @@
+{
+    "name": "alpinmarketing/reguest-wp",
+    "description": "Sends form submissions to the Re:Guest API via a generic webhook endpoint.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "AM\\ReguestWp\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform-check": false,
+        "sort-packages": true
+    }
+}

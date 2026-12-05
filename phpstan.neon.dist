@@ -7,4 +7,4 @@ includes:
 parameters:
 	paths:
 		- reguest-wp.php
-		- includes
+		- src
