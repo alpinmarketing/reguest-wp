@@ -1,0 +1,40 @@
+# Prüft wöchentlich auf neue Versionen der QA-Werkzeuge und Actions.
+# Minor-/Patch-Updates werden nach grünem QA-Check automatisch gemergt
+# (siehe workflows/dependabot-automerge.yml), Major-Updates warten auf Prüfung.
+version: 2
+
+# Zugriff auf das private Paket alpinmarketing/wp-qa (Dependabot-Secret WP_QA_TOKEN).
+registries:
+  wp-qa:
+    type: git
+    url: https://github.com
+    username: x-access-token
+    password: ${{secrets.WP_QA_TOKEN}}
+
+updates:
+  - package-ecosystem: composer
+    directory: /tools/qa
+    registries: [wp-qa]
+    target-branch: master
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Vienna
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      qa-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: master
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]

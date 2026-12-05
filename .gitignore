@@ -5,3 +5,6 @@ node_modules/
 dist/
 *.log
 *.zip
+
+# QA-Werkzeuge (alpinmarketing/wp-qa), lokal installiert
+tools/qa/vendor/

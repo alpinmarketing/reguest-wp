@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+  PHPCS für reguest-wp. Die Regeln kommen aus dem gemeinsamen
+  Standard AMWordPress (alpinmarketing/wp-qa, wp-architecture-security.md).
+  Ausführen: tools/qa/check.sh
+-->
+<ruleset name="reguest-wp">
+	<file>reguest-wp.php</file>
+	<file>includes</file>
+
+	<arg name="basepath" value="."/>
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+	<arg name="parallel" value="8"/>
+
+	<config name="minimum_wp_version" value="6.9"/>
+
+	<rule ref="AMWordPress"/>
+
+	<!--
+	  Das Plugin unterstützt noch PHP 8.4 (Requires PHP). Die Uri-Extension
+	  (Uri\Rfc3986\Uri) gibt es erst ab PHP 8.5, daher bleibt parse_url() hier
+	  erlaubt. Bei Anhebung auf Requires PHP 8.5 diesen Block entfernen.
+	-->
+	<rule ref="Generic.PHP.ForbiddenFunctions">
+		<properties>
+			<property name="forbiddenFunctions" type="array">
+				<element key="exec" value="null"/>
+				<element key="shell_exec" value="null"/>
+				<element key="system" value="null"/>
+				<element key="passthru" value="null"/>
+				<element key="proc_open" value="null"/>
+				<element key="popen" value="null"/>
+				<element key="create_function" value="null"/>
+				<element key="rand" value="random_int"/>
+				<element key="mt_rand" value="random_int"/>
+				<element key="uniqid" value="random_bytes"/>
+				<element key="lcg_value" value="random_int"/>
+				<element key="unserialize" value="json_decode"/>
+				<element key="curl_close" value="null"/>
+				<element key="imagedestroy" value="null"/>
+				<element key="finfo_close" value="null"/>
+				<element key="xml_parser_free" value="null"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

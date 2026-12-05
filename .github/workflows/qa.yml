@@ -1,0 +1,29 @@
+# Erzwingt die Architektur-/Sicherheitsregeln (PHPCS + PHPStan Level 8)
+# bei jedem Push auf master und jedem Pull Request.
+name: QA
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+      # alpinmarketing/wp-qa ist privat: Lesezugriff über das Secret WP_QA_TOKEN
+      # (Actions-Secret für Push/PR, gleichnamiges Dependabot-Secret für Dependabot-PRs).
+      - name: QA-Werkzeuge installieren
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.WP_QA_TOKEN }}"}}'
+        run: composer install --working-dir=tools/qa --no-interaction --no-progress
+      - run: tools/qa/check.sh

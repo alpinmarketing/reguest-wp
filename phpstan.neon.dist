@@ -1,0 +1,12 @@
+# PHPStan für reguest-wp. Level 8 und WordPress-Stubs kommen aus
+# alpinmarketing/wp-qa (phpstan/am-wordpress.neon).
+# Ausführen: tools/qa/check.sh
+includes:
+	- tools/qa/vendor/alpinmarketing/wp-qa/phpstan/am-wordpress.neon
+
+parameters:
+	# Requires PHP 8.4: Analyse gegen 8.4, damit keine 8.5-only-Features durchrutschen.
+	phpVersion: 80400
+	paths:
+		- reguest-wp.php
+		- includes

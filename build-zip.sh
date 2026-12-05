@@ -10,5 +10,8 @@ zip -r "$DIST_DIR/reguest-wp.zip" reguest-wp \
   --exclude "*/.DS_Store" \
   --exclude "*/.claude*" \
   --exclude "*/build-zip.sh" \
-  --exclude "*/dist/*"
+  --exclude "*/dist/*" \
+  --exclude "*/tools/*" \
+  --exclude "*/phpcs.xml.dist" \
+  --exclude "*/phpstan.neon.dist"
 echo "Created: $DIST_DIR/reguest-wp.zip"

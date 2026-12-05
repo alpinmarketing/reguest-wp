@@ -1,0 +1,31 @@
+{
+    "name": "am/reguest-wp-qa",
+    "description": "Isolated QA tooling (alpinmarketing/wp-qa). Kept out of the plugin's shipped files.",
+    "type": "project",
+    "license": "proprietary",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/alpinmarketing/wp-qa.git",
+            "no-api": true
+        }
+    ],
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "alpinmarketing/wp-qa": "^1.0"
+    },
+    "config": {
+        "sort-packages": true,
+        "preferred-install": {
+            "alpinmarketing/*": "source",
+            "*": "dist"
+        },
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true,
+            "digitalrevolution/php-codesniffer-baseline": true
+        }
+    }
+}

@@ -137,9 +137,11 @@ function reguest_wp_field_text_cb( array $args ): void {
     $type        = (string) ( $args['type'] ?? 'text' );
     $value       = (string) ( $options[ $id ] ?? '' );
     $placeholder = ( $type === 'password' ) ? 'Zum Ändern neu eingeben' : '';
-    $value_attr  = ( $type === 'password' ) ? '' : 'value="' . esc_attr( $value ) . '"';
 
-    echo '<input type="' . esc_attr( $type ) . '" name="reguest_wp_options[' . esc_attr( $id ) . ']" ' . $value_attr . ' placeholder="' . esc_attr( $placeholder ) . '" class="regular-text" />';
+    // Passwortfelder geben den gespeicherten Wert nie aus (leer = unverändert).
+    echo '<input type="' . esc_attr( $type ) . '" name="reguest_wp_options[' . esc_attr( $id ) . ']" '
+        . ( $type === 'password' ? '' : 'value="' . esc_attr( $value ) . '"' )
+        . ' placeholder="' . esc_attr( $placeholder ) . '" class="regular-text" />';
 }
 
 function reguest_wp_field_mapping_cb(): void {
@@ -229,6 +231,7 @@ function reguest_wp_options_page_html(): void {
     ?>
     <div class="wrap reguest-wp-settings-form">
         <h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+        <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only notice after the nonce-verified log-clear redirect. ?>
         <?php if ( isset( $_GET['log_cleared'] ) ) : ?>
             <div id="message" class="updated notice is-dismissible"><p>Debug-Log wurde geleert.</p></div>
         <?php endif; ?>
