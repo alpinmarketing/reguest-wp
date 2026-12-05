@@ -78,8 +78,8 @@ final class SettingsPage {
 			return;
 		}
 
-		wp_enqueue_style( 'reguest-wp-admin-style', Plugin::asset_url( 'admin/css/reguest-wp-admin-style.css' ), [], Plugin::VERSION );
-		wp_enqueue_script( 'reguest-wp-admin-script', Plugin::asset_url( 'admin/js/reguest-wp-admin-script.js' ), [ 'jquery' ], Plugin::VERSION, true );
+		wp_enqueue_style( 'reguest-wp-admin-style', Plugin::asset_url( 'admin/css/reguest-wp-admin-style.css' ), [], Plugin::version() );
+		wp_enqueue_script( 'reguest-wp-admin-script', Plugin::asset_url( 'admin/js/reguest-wp-admin-script.js' ), [ 'jquery' ], Plugin::version(), true );
 		wp_add_inline_script(
 			'reguest-wp-admin-script',
 			'window.reguestWp = ' . wp_json_encode(

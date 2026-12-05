@@ -16,8 +16,6 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Plugin {
 
-	public const string VERSION = '26.12.05.1';
-
 	private static string $file = '';
 
 	public static function boot( string $file ): void {
@@ -38,5 +36,14 @@ final class Plugin {
 
 	public static function asset_url( string $path ): string {
 		return plugins_url( $path, self::$file );
+	}
+
+	/**
+	 * Version from the plugin header (maintained by the pre-commit hook), used for asset cache busting.
+	 */
+	public static function version(): string {
+		static $version = null;
+
+		return $version ??= get_file_data( self::$file, [ 'Version' => 'Version' ] )['Version'];
 	}
 }
