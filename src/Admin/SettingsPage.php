@@ -302,14 +302,14 @@ final class SettingsPage {
 				<div class="notice notice-success is-dismissible"><p>Hinweis zurückgesetzt.</p></div>
 			<?php endif; ?>
 
-			<?php if ( $failures['count'] > 0 ) : ?>
+			<?php if ( $failures->has_failures() ) : ?>
 				<div class="notice notice-error">
 					<p>
 						<?php
 						printf(
 							'%1$d Anfrage(n) konnten auch nach mehreren Versuchen nicht an Re:Guest übertragen werden (zuletzt: %2$s). Details im Server-Log bzw. Debug-Log.',
-							(int) $failures['count'],
-							esc_html( $failures['last'] )
+							(int) $failures->count,
+							esc_html( $failures->last )
 						);
 						?>
 					</p>

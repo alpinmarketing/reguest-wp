@@ -136,7 +136,7 @@ Requests with a missing or incorrect token are rejected with HTTP 401 (checked i
 
 #### Retries
 
-The request is sent synchronously so the form plugin gets an immediate result. If the Re:Guest API is unreachable or answers with HTTP 408, 429 or 5xx, the request is queued and re-sent via WP-Cron after 5, 15 and 60 minutes. Queued data is stored as a non-autoloaded transient that expires after one day at the latest. Requests that still fail are discarded, written to the PHP error log and reported on the settings page.
+The request is sent to Re:Guest right away, within the webhook request. No visitor waits for it: Hotelfolio calls the webhook non-blocking and does not evaluate the response, so the extra time does not affect the form. Sending right away avoids the delay of up to one cron interval that a queue-only approach would add. If the Re:Guest API is unreachable or answers with HTTP 408, 429 or 5xx, the request is queued and re-sent via WP-Cron after 5, 15 and 60 minutes. Queued data is stored as a non-autoloaded transient that expires after one day at the latest. Requests that still fail are discarded, written to the PHP error log and reported on the settings page.
 
 For reliable timing, run WP-Cron from the server instead of on page views:
 
@@ -158,6 +158,20 @@ Open the `hf_form` post in the WordPress editor → **Settings tab**:
 | Webhook Token | copied from Settings → Reguest |
 
 The language (`_wp_locale`) is automatically included in the payload from the active Polylang language at the time the form page was rendered. No hidden field required.
+
+## Security notes
+
+### Webhook token in the admin
+
+The stored webhook token is shown to administrators on request, as a deliberate exception to the rule that stored secrets are never output: it has to be copied into every connected form (e.g. the Hotelfolio form setting `hf_webhook_token`). It is safeguarded as follows:
+
+- It is not part of the settings page source. It is loaded via AJAX only when **Anzeigen** or **Kopieren** is clicked, with a nonce and the `manage_options` capability.
+- The response is sent with no-cache headers.
+- If the token is set via `REGUEST_WP_WEBHOOK_TOKEN` (wp-config.php or environment variable), it is never shown. Administrators take it from the configuration.
+
+### Logging
+
+Without debug mode, only status codes and error descriptions go to the PHP error log. Response bodies from Re:Guest, email addresses and dates are not logged, because they can contain guest data. In debug mode, request payloads and API responses are written to the debug log on the settings page (last 100 entries, expires after one week).
 
 ## Debug & Test modes
 

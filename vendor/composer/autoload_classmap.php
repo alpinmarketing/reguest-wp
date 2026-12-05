@@ -12,6 +12,7 @@ return array(
     'AM\\ReguestWp\\Config\\Options' => $baseDir . '/src/Config/Options.php',
     'AM\\ReguestWp\\Config\\OptionsRepository' => $baseDir . '/src/Config/OptionsRepository.php',
     'AM\\ReguestWp\\Delivery\\ApiClient' => $baseDir . '/src/Delivery/ApiClient.php',
+    'AM\\ReguestWp\\Delivery\\DeliveryFailures' => $baseDir . '/src/Delivery/DeliveryFailures.php',
     'AM\\ReguestWp\\Delivery\\DeliveryResult' => $baseDir . '/src/Delivery/DeliveryResult.php',
     'AM\\ReguestWp\\Delivery\\RetryQueue' => $baseDir . '/src/Delivery/RetryQueue.php',
     'AM\\ReguestWp\\Domain\\CountryCodeResolver' => $baseDir . '/src/Domain/CountryCodeResolver.php',
