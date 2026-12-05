@@ -2,6 +2,8 @@
 PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
 DIST_DIR="$PLUGIN_DIR/dist"
 mkdir -p "$DIST_DIR"
+# Altes Archiv entfernen: zip -r aktualisiert sonst nur und behält gelöschte Dateien.
+rm -f "$DIST_DIR/reguest-wp.zip"
 cd "$PLUGIN_DIR/.." && \
 zip -r "$DIST_DIR/reguest-wp.zip" reguest-wp \
   --exclude "*.git*" \
