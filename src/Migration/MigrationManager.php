@@ -74,7 +74,7 @@ final class MigrationManager {
 			return;
 		}
 
-		$migrated = [
+		$legacy = [
 			'active'       => get_option( 'webx_reguest_active', null ),
 			'username'     => get_option( 'webx_reguest_username', '' ),
 			'password'     => get_option( 'webx_reguest_password', '' ),
@@ -82,7 +82,7 @@ final class MigrationManager {
 			'form_mapping' => get_option( 'webx_reguest_form', [] ),
 		];
 
-		update_option( OptionsRepository::OPTION, array_merge( OptionsRepository::raw(), $migrated ) );
+		update_option( OptionsRepository::OPTION, self::fill_missing( OptionsRepository::raw(), $legacy ) );
 
 		foreach ( [ 'webx_reguest_active', 'webx_reguest_username', 'webx_reguest_password', 'webx_reguest_uri', 'webx_reguest_form' ] as $old_option ) {
 			delete_option( $old_option );
@@ -93,16 +93,44 @@ final class MigrationManager {
 	 * V2: am_hotelfolio_reguest_options → reguest_wp_options (plugin rename).
 	 */
 	private static function migrate_hotelfolio_options(): void {
-		$old_options = get_option( 'am_hotelfolio_reguest_options', false );
-		if ( false === $old_options ) {
+		$legacy = get_option( 'am_hotelfolio_reguest_options', false );
+		if ( false === $legacy ) {
 			return;
 		}
 
-		if ( false === get_option( OptionsRepository::OPTION, false ) ) {
-			update_option( OptionsRepository::OPTION, $old_options );
+		// Unreadable legacy data is left in place for manual inspection rather than deleted unseen.
+		if ( ! is_array( $legacy ) ) {
+			error_log( 'ReGuest Plugin: legacy option am_hotelfolio_reguest_options is not an array and was left untouched.' );
+			return;
 		}
+
+		// reguest_wp_options may already exist (e.g. only with an auto-generated webhook token,
+		// see v26.5.16). Its set values win; only empty or missing ones are filled from the legacy option.
+		update_option( OptionsRepository::OPTION, self::fill_missing( OptionsRepository::raw(), $legacy ) );
+
 		delete_option( 'am_hotelfolio_reguest_options' );
 		delete_option( 'am_hotelfolio_reguest_migrated_to_v2_5' );
+	}
+
+	/**
+	 * Values already set in $current are kept; empty (null, '', []) or missing keys are
+	 * taken from $legacy. form_mapping is treated as a whole, not merged key by key.
+	 *
+	 * @param array<array-key, mixed> $current
+	 * @param array<array-key, mixed> $legacy
+	 * @return array<array-key, mixed>
+	 */
+	private static function fill_missing( array $current, array $legacy ): array {
+		foreach ( $legacy as $key => $value ) {
+			$is_empty_current = ! array_key_exists( $key, $current ) || null === $current[ $key ] || '' === $current[ $key ] || [] === $current[ $key ];
+			$is_empty_legacy  = null === $value || '' === $value || [] === $value;
+
+			if ( $is_empty_current && ! $is_empty_legacy ) {
+				$current[ $key ] = $value;
+			}
+		}
+
+		return $current;
 	}
 
 	/**
