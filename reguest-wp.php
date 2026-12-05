@@ -4,7 +4,7 @@ declare(strict_types=1);
  * Plugin Name: Reguest WP
  * Plugin URI: https://github.com/alpinmarketing/reguest-wp
  * Description: Sends form submissions to the ReGuest API via a generic webhook endpoint.
- * Version: 26.12.5.4
+ * Version: 26.12.5.5
  * Requires at least: 7.1
  * Requires PHP: 8.5
  * Author: Ing. Christian Fohrmann

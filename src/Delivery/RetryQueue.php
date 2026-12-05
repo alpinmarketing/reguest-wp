@@ -121,16 +121,17 @@ final class RetryQueue {
 		}
 	}
 
-	/**
-	 * @return array{count: int, last: string}
-	 */
-	public static function failures(): array {
+	public static function failures(): DeliveryFailures {
 		$stored = json_decode( (string) get_option( self::FAILURES_OPTION, '' ), true );
+		if ( ! is_array( $stored ) || ! is_int( $stored['count'] ?? null ) || ! is_string( $stored['last'] ?? null ) ) {
+			return new DeliveryFailures();
+		}
 
-		return [
-			'count' => is_array( $stored ) && is_int( $stored['count'] ?? null ) ? $stored['count'] : 0,
-			'last'  => is_array( $stored ) && is_string( $stored['last'] ?? null ) ? $stored['last'] : '',
-		];
+		try {
+			return new DeliveryFailures( $stored['count'], $stored['last'] );
+		} catch ( \InvalidArgumentException ) {
+			return new DeliveryFailures();
+		}
 	}
 
 	public static function reset_failures(): void {
@@ -138,11 +139,13 @@ final class RetryQueue {
 	}
 
 	private static function record_failure(): void {
-		$failures = self::failures();
+		// wp_date() returns false only for an invalid timezone setting; fall back to UTC then.
+		$now      = wp_date( 'Y-m-d H:i:s' );
+		$failures = self::failures()->with_failure_at( false !== $now ? $now : gmdate( 'Y-m-d H:i:s' ) );
 		$json     = wp_json_encode(
 			[
-				'count' => $failures['count'] + 1,
-				'last'  => wp_date( 'Y-m-d H:i:s' ),
+				'count' => $failures->count,
+				'last'  => $failures->last,
 			]
 		);
 

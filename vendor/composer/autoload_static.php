@@ -27,6 +27,7 @@ class ComposerStaticInitdc23ee5066a7b89b0da01cbfa10638a0
         'AM\\ReguestWp\\Config\\Options' => __DIR__ . '/../..' . '/src/Config/Options.php',
         'AM\\ReguestWp\\Config\\OptionsRepository' => __DIR__ . '/../..' . '/src/Config/OptionsRepository.php',
         'AM\\ReguestWp\\Delivery\\ApiClient' => __DIR__ . '/../..' . '/src/Delivery/ApiClient.php',
+        'AM\\ReguestWp\\Delivery\\DeliveryFailures' => __DIR__ . '/../..' . '/src/Delivery/DeliveryFailures.php',
         'AM\\ReguestWp\\Delivery\\DeliveryResult' => __DIR__ . '/../..' . '/src/Delivery/DeliveryResult.php',
         'AM\\ReguestWp\\Delivery\\RetryQueue' => __DIR__ . '/../..' . '/src/Delivery/RetryQueue.php',
         'AM\\ReguestWp\\Domain\\CountryCodeResolver' => __DIR__ . '/../..' . '/src/Domain/CountryCodeResolver.php',

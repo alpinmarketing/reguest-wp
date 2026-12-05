@@ -17,8 +17,6 @@ final readonly class ApiClient {
 
 	private const int MAX_REDIRECTS = 3;
 
-	private const int MAX_LOGGED_BODY = 500;
-
 	public function __construct(
 		private ApiEndpoint $endpoint,
 		private string $username,
@@ -78,11 +76,8 @@ final readonly class ApiClient {
 
 		if ( $status < 200 || $status >= 300 ) {
 			if ( ! $this->debug ) {
-				$details = json_decode( $body, true );
-				$message = ( is_array( $details ) && is_string( $details['ExceptionMessage'] ?? null ) )
-					? 'API Error: ' . $details['ExceptionMessage']
-					: 'Raw Response: ' . mb_substr( $body, 0, self::MAX_LOGGED_BODY );
-				$this->logger->log( "HTTP Error: Status code {$status}. " . $message );
+				// The response body can echo guest data, so it only goes to the debug log (admin page, expires).
+				$this->logger->log( "HTTP Error: Status code {$status}. Enable debug mode to see the API response." );
 			}
 			return DeliveryResult::from_http_status( $status );
 		}
