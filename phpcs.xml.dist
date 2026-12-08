@@ -14,7 +14,7 @@
 	<arg value="sp"/>
 	<arg name="parallel" value="8"/>
 
-	<config name="minimum_wp_version" value="7.1"/>
+	<config name="minimum_wp_version" value="7.2"/>
 
 	<rule ref="AMWordPress"/>
 </ruleset>

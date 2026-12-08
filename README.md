@@ -15,7 +15,7 @@ WordPress plugin that forwards form submissions to the [Re:Guest](https://www.re
 
 ## Requirements
 
-- WordPress 7.1+
+- WordPress 7.2+
 - PHP 8.5+
 - A form plugin that supports outgoing webhooks (e.g. [Hotelfolio](https://www.alpinmarketing.at/hotelfolio/), Gravity Forms, Fluent Forms, WPForms Pro, Ninja Forms)
 - A valid Re:Guest API account (URL, username, password)
